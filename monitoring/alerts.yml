@@ -1,0 +1,20 @@
+groups:
+  - name: vss.availability
+    rules:
+      - alert: BackendDown
+        expr: up{job="backend"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "A VSS backend instance is unavailable"
+          description: "Prometheus cannot scrape {{ $labels.instance }}."
+
+      - alert: HighContainerMemory
+        expr: (container_memory_usage_bytes{name=~".+"} / container_spec_memory_limit_bytes{name=~".+"}) > 0.85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container memory usage is above 85%"
+          description: "Container {{ $labels.name }} is using a high share of its memory limit."
